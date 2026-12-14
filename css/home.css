@@ -347,6 +347,25 @@
   transform: scale(1.08);
 }
 
+.packets-image::after,
+.pack-main-image::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 22, 18, 0.22) 0%, transparent 40%, rgba(0, 22, 18, 0.56) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.packets-image h3,
+.packets-image h6 {
+  z-index: 2;
+}
+
+.packets-image span {
+  z-index: 2;
+}
+
 /* Badges on card image */
 .packets-image h3,
 .packets-image h6 {
@@ -597,7 +616,7 @@
 .pack-main-image {
   position: relative;
   overflow: hidden;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 16 / 10;
   background-color: #0e2a24;
 }
 

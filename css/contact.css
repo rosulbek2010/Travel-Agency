@@ -965,12 +965,44 @@
     padding-right: 18px;
   }
 
+  .details,
+  .salon,
+  .inquiries {
+    padding: 64px 0;
+  }
+
+  /* Horizontal swipeable gallery for office salon photos */
+  .salon-container {
+    display: grid;
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 84vw;
+    gap: 14px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    margin: 0 -18px;
+    padding: 4px 18px 14px;
+  }
+
+  .salon-container::-webkit-scrollbar {
+    display: none;
+  }
+
+  .salon-pack {
+    scroll-snap-align: center;
+    border-radius: 20px;
+  }
+
   .inputs-wrapper {
     padding: 24px 16px;
+    border-radius: 20px;
   }
 
   .private-main-pack {
     padding: 18px 16px;
+    border-radius: 14px;
   }
 
   .location-head,

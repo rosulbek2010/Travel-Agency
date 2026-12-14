@@ -718,6 +718,20 @@
     padding-right: 18px;
   }
 
+  .luxury,
+  .includings,
+  .require {
+    padding: 64px 0;
+  }
+
+  .tour-card {
+    border-radius: 22px;
+  }
+
+  .tour-card-image {
+    aspect-ratio: 3 / 2;
+  }
+
   .tour-card-main {
     padding: 22px 18px;
   }
@@ -733,14 +747,22 @@
     justify-content: center;
   }
 
+  /* Compact horizontal 3-column KPI bar on mobile */
   .hero-destination {
-    flex-direction: column;
-    gap: 16px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    text-align: center;
+    padding: 16px 12px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
   }
 
   .hero-destination-border {
-    width: 60px;
-    height: 1px;
+    display: none;
   }
 
   .includings-packs {

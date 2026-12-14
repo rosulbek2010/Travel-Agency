@@ -367,6 +367,91 @@ textarea::placeholder {
   opacity: 1;
 }
 
+/* ============================================================
+   5. INTERACTIVE POLISH (Back-to-top, Form feedback, AOS fallback)
+   ============================================================ */
+html.aos-fallback [data-aos] {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+.scroll-top-btn {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 950;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1px solid rgba(229, 179, 100, 0.45);
+  background: linear-gradient(135deg, var(--btn-emerald-1) 0%, var(--btn-emerald-2) 100%);
+  color: var(--color-accent-light);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  cursor: pointer;
+  box-shadow: 0 12px 28px -10px rgba(0, 38, 32, 0.55);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(14px);
+  transition:
+    opacity var(--transition-base),
+    transform var(--transition-base),
+    visibility var(--transition-base),
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.scroll-top-btn.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.scroll-top-btn:hover {
+  border-color: var(--color-accent);
+  transform: translateY(-3px);
+  box-shadow: 0 16px 32px -10px rgba(0, 38, 32, 0.65);
+}
+
+.form-feedback {
+  display: none;
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.form-feedback.is-visible {
+  display: block;
+}
+
+.form-feedback--success {
+  background: rgba(14, 58, 50, 0.08);
+  border: 1px solid rgba(14, 58, 50, 0.25);
+  color: var(--color-primary);
+}
+
+.form-feedback--success a {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.form-feedback--error {
+  background: rgba(180, 35, 24, 0.07);
+  border: 1px solid rgba(180, 35, 24, 0.28);
+  color: #8a1f16;
+}
+
+.is-invalid {
+  border-color: #c2362a !important;
+  box-shadow: 0 0 0 3px rgba(194, 54, 42, 0.14) !important;
+}
+
 /* Ensure AOS scroll-reveal never blocks card hover transforms or delays */
 [data-aos].aos-animate:is(
   .packets,
@@ -384,6 +469,658 @@ textarea::placeholder {
   transition-delay: 0s !important;
   transition-duration: 0.35s !important;
   transition-timing-function: var(--ease-spring) !important;
+}
+
+/* ============================================================
+   6. EDITORIAL SCROLL PROGRESS & MEDIA REFINEMENTS
+   ============================================================ */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2.5px;
+  z-index: 1005;
+  background: linear-gradient(90deg, var(--color-accent) 0%, #f5dfb0 50%, var(--color-emerald-light) 100%);
+  transform-origin: left center;
+  transform: scaleX(0);
+  pointer-events: none;
+  opacity: 0.9;
+}
+
+/* Consistent high-craft image rendering & graceful offline fallback */
+.hero-trusts .trusts > img {
+  object-fit: contain;
+}
+
+.destination-card img,
+.tour-card img,
+.salon-pack img {
+  object-fit: cover;
+}
+
+.img-fallback {
+  background:
+    radial-gradient(circle at 75% 25%, rgba(229, 179, 100, 0.24) 0%, transparent 55%),
+    linear-gradient(135deg, #002620 0%, #0e3a32 60%, #164e43 100%) !important;
+  position: relative;
+}
+
+.img-fallback::before {
+  content: "SAFAR";
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 5px;
+  color: rgba(251, 227, 181, 0.55);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Editorial vignettes for inner-page media frames */
+.card-image::after,
+.tour-card-image::after,
+.leaders-packs-image::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 22, 18, 0.16) 0%, transparent 42%, rgba(0, 22, 18, 0.52) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Editorial Hero Depth & Ambient Motion (Home hero only — never overlaps .page-hero) */
+.hero:not(.page-hero)::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 140px;
+  background: linear-gradient(180deg, transparent 0%, rgba(0, 30, 25, 0.55) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Magazine-grade hover arrow nudge on card actions */
+.packets-bottom-explore a i,
+.card-button i {
+  transition: transform var(--transition-fast);
+}
+
+.packets-bottom-explore a:hover i,
+.card-button:hover i {
+  transform: translateX(4px);
+}
+
+/* Touch-friendly subtle press feedback */
+@media (hover: none) {
+  .explore-button:active,
+  .destinations-btn:active,
+  .discover-btn:active,
+  .pack-foot-btn:active,
+  .btn-primary:active,
+  .card-button:active {
+    transform: scale(0.98);
+  }
+}
+
+/* ============================================================
+   7. MOBILE REDESIGN (360px - 480px)
+   Editorial travel-magazine composition: snap carousels,
+   glass trust strip, refined spacing & zero overflow.
+   ============================================================ */
+@media screen and (max-width: 480px) {
+  .hero {
+    min-height: 94svh;
+    align-items: flex-end;
+    background-position: 62% center;
+  }
+
+  .hero-wrapper {
+    padding: 96px 18px 34px;
+    gap: 28px;
+  }
+
+  .hero-icon {
+    margin-bottom: 18px;
+    padding: 6px 13px;
+  }
+
+  .hero-icon p {
+    font-size: 9.5px;
+    letter-spacing: 1.2px;
+  }
+
+  .hero-title {
+    padding-bottom: 16px;
+  }
+
+  .hero-title h1 {
+    font-size: clamp(29px, 8.2vw, 35px);
+    line-height: 1.14;
+    letter-spacing: -0.4px;
+  }
+
+  .hero-desc {
+    padding-bottom: 24px;
+  }
+
+  .hero-desc p {
+    font-size: 14.5px;
+    line-height: 1.65;
+  }
+
+  .hero-btns {
+    gap: 11px;
+  }
+
+  .destinations-btn,
+  .discover-btn {
+    min-height: 50px;
+    padding: 0 22px;
+    font-size: 13.5px;
+    border-radius: 14px;
+  }
+
+  /* Glass pill horizontal trust strip instead of tall vertical stack */
+  .hero-foot {
+    padding-top: 18px;
+    border-top-color: rgba(255, 255, 255, 0.16);
+  }
+
+  .hero-trusts {
+    width: calc(100% + 36px);
+    margin-left: -18px;
+    margin-right: -18px;
+    padding: 0 18px 4px;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 10px;
+  }
+
+  .hero-trusts::-webkit-scrollbar {
+    display: none;
+  }
+
+  .hero-trusts > .trusts {
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    gap: 10px;
+  }
+
+  .trusts > img {
+    width: 34px;
+    height: 34px;
+    padding: 7px;
+  }
+
+  .trust-desc span {
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .trust-desc p {
+    font-size: 11.5px;
+    white-space: nowrap;
+  }
+
+  /* Section breathing room */
+  .destinations,
+  .tours,
+  .whyChoose,
+  .testimonials,
+  .contact {
+    padding: 68px 0;
+  }
+
+  .destinations-wrapper,
+  .tours-wrapper,
+  .whyChoose-wrapper,
+  .testimonials-wrapper {
+    gap: 32px;
+  }
+
+  /* Editorial horizontal snap carousel for Destinations */
+  .destinations-container {
+    display: grid;
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 82vw;
+    gap: 16px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    margin: 0 -18px;
+    padding: 4px 18px 18px;
+  }
+
+  .destinations-container::-webkit-scrollbar {
+    display: none;
+  }
+
+  .destinations-container > .packets {
+    scroll-snap-align: center;
+    border-radius: 22px;
+    box-shadow: 0 14px 30px -14px rgba(0, 38, 32, 0.18);
+  }
+
+  /* Subtle swipeable deck for Testimonials */
+  .testimonials-main {
+    display: grid;
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 85vw;
+    gap: 14px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    margin: 0 -18px;
+    padding: 4px 18px 14px;
+  }
+
+  .testimonials-main::-webkit-scrollbar {
+    display: none;
+  }
+
+  .testimonials-main > .testimonials-packs {
+    scroll-snap-align: center;
+    border-radius: 20px;
+  }
+
+  /* Polished filter chip bar */
+  .tours-btns {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    margin: 0 -18px;
+    padding: 2px 18px 6px;
+    justify-content: flex-start;
+  }
+
+  .tours-btns::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tours-btns a {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  /* Floating back-to-top sized comfortably for thumbs */
+  .scroll-top-btn {
+    right: 16px;
+    bottom: 16px;
+    width: 42px;
+    height: 42px;
+    font-size: 14px;
+  }
+
+  /* Inner page hero polish */
+  .page-hero .hero-wrapper {
+    padding: 96px 18px 46px;
+  }
+
+  .hero-bottom-btns {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+  }
+
+  .hero-bottom-btns::-webkit-scrollbar {
+    display: none;
+  }
+
+  .hero-bottom-btns a {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  /* Tour quote overlay stays compact on small screens */
+  .whyChoose-image-desc {
+    left: 14px;
+    right: 14px;
+    bottom: 14px;
+    padding: 16px 18px;
+    border-radius: 14px;
+  }
+}
+
+/* ============================================================
+   8. PREMIUM WEBSITE INTRO ANIMATION (once per session)
+   ============================================================ */
+html.intro-skip .site-intro {
+  display: none !important;
+}
+
+.site-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(229, 179, 100, 0.16) 0%, transparent 46%),
+    radial-gradient(circle at 18% 85%, rgba(22, 78, 67, 0.55) 0%, transparent 52%),
+    linear-gradient(145deg, #001f1a 0%, #052e27 52%, #002620 100%);
+  cursor: pointer;
+  overflow: hidden;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.65s var(--ease-spring), transform 0.75s var(--ease-spring), visibility 0.65s;
+}
+
+.site-intro.is-leaving {
+  opacity: 0;
+  transform: translateY(-3.5%);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.site-intro__compass {
+  width: 68px;
+  height: 68px;
+  color: var(--color-accent-light);
+  opacity: 0;
+  transform: scale(0.7) rotate(-45deg);
+  animation: introCompassIn 0.9s var(--ease-spring) 0.1s forwards;
+}
+
+.site-intro__compass svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.site-intro__ring {
+  position: absolute;
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  border: 1px solid rgba(229, 179, 100, 0.16);
+  box-shadow: 0 0 0 64px rgba(229, 179, 100, 0.03);
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.82);
+  animation: introRingExpand 1.8s var(--ease-spring) 0.05s forwards;
+}
+
+.site-intro__mask {
+  overflow: hidden;
+  padding: 2px 6px;
+}
+
+.site-intro__wordmark {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: clamp(44px, 9vw, 76px);
+  line-height: 1;
+  letter-spacing: 0.24em;
+  padding-left: 0.24em;
+  color: #ffffff;
+  transform: translateY(115%);
+  animation: introWordRise 0.85s var(--ease-spring) 0.35s forwards;
+}
+
+.site-intro__line {
+  width: 132px;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent 0%, var(--color-accent) 50%, transparent 100%);
+  transform: scaleX(0);
+  animation: introLineSweep 0.8s var(--ease-spring) 0.65s forwards;
+}
+
+.site-intro__sub {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 0.34em;
+  padding-left: 0.34em;
+  text-transform: uppercase;
+  color: var(--color-accent-light);
+  opacity: 0;
+  transform: translateY(8px);
+  animation: introSubIn 0.7s var(--ease-smooth) 0.85s forwards;
+}
+
+@keyframes introCompassIn {
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes introRingExpand {
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes introWordRise {
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes introLineSweep {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes introSubIn {
+  to {
+    opacity: 0.92;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 480px) {
+  .site-intro__compass {
+    width: 54px;
+    height: 54px;
+  }
+
+  .site-intro__ring {
+    width: 240px;
+    height: 240px;
+  }
+
+  .site-intro__sub {
+    font-size: 10px;
+    letter-spacing: 0.28em;
+    padding-left: 0.28em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-intro {
+    display: none !important;
+  }
+}
+
+/* ============================================================
+   9. MULTILINGUAL LANGUAGE SELECTOR (Header)
+   ============================================================ */
+.lang-switcher {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  z-index: 1010;
+}
+
+.lang-switcher__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(0, 38, 32, 0.14);
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--color-primary);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition:
+    border-color var(--transition-fast),
+    background-color var(--transition-fast),
+    box-shadow var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.lang-switcher__btn:hover,
+.lang-switcher.is-open .lang-switcher__btn {
+  border-color: rgba(229, 179, 100, 0.75);
+  background: #ffffff;
+  box-shadow: 0 8px 20px -10px rgba(0, 38, 32, 0.25);
+}
+
+.lang-flag {
+  width: 20px;
+  height: 14px;
+  border-radius: 3px;
+  overflow: hidden;
+  display: inline-flex;
+  flex: 0 0 20px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+.lang-flag svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.lang-switcher__caret {
+  font-size: 10px;
+  color: var(--color-text-muted);
+  transition: transform var(--transition-fast);
+}
+
+.lang-switcher.is-open .lang-switcher__caret {
+  transform: rotate(180deg);
+}
+
+.lang-switcher__menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 190px;
+  padding: 6px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.98);
+  border: 1px solid rgba(0, 38, 32, 0.1);
+  box-shadow: 0 22px 48px -12px rgba(0, 38, 32, 0.22);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px) scale(0.98);
+  transform-origin: top right;
+  transition:
+    opacity var(--transition-fast),
+    transform var(--transition-fast),
+    visibility var(--transition-fast);
+  z-index: 1020;
+}
+
+.lang-switcher.is-open .lang-switcher__menu {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+}
+
+.lang-switcher__option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--color-text-main);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.lang-switcher__option:hover {
+  background: rgba(0, 38, 32, 0.05);
+  color: var(--color-primary);
+}
+
+.lang-switcher__option.is-active {
+  background: rgba(229, 179, 100, 0.18);
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.lang-switcher__option-code {
+  margin-left: auto;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  color: var(--color-text-muted);
+}
+
+.lang-switcher__option.is-active .lang-switcher__option-code {
+  color: var(--color-gold);
+}
+
+@media screen and (max-width: 868px) {
+  .lang-switcher__btn {
+    min-height: 36px;
+    padding: 0 9px;
+    gap: 5px;
+    font-size: 11px;
+  }
+
+  .lang-switcher {
+    margin-right: 4px;
+  }
+}
+
+@media screen and (max-width: 640px) {
+  .header-btns {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .lang-switcher__menu {
+    right: -28px;
+  }
 }
 
 /* Keep AOS content readable when motion is reduced or JS is unavailable */

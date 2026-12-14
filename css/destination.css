@@ -772,6 +772,20 @@
     padding-right: 18px;
   }
 
+  .destinations,
+  .seasons,
+  .banner {
+    padding: 64px 0;
+  }
+
+  .destination-card {
+    border-radius: 22px;
+  }
+
+  .card-image {
+    aspect-ratio: 4 / 3;
+  }
+
   .card-body {
     padding: 20px 18px;
   }
@@ -787,7 +801,28 @@
     justify-content: center;
   }
 
+  /* Horizontal swipeable deck for seasonal calendar */
+  .seasonal-cards {
+    display: grid;
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 84vw;
+    gap: 14px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    margin: 0 -18px;
+    padding: 4px 18px 14px;
+  }
+
+  .seasonal-cards::-webkit-scrollbar {
+    display: none;
+  }
+
   .seasonal-card {
+    scroll-snap-align: center;
     padding: 26px 20px;
+    border-radius: 20px;
   }
 }

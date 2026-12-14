@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+
+# Productionga chiqarishdan oldin domenni haqiqiy domeningizga almashtiring
+Sitemap: https://safar.uz/sitemap.xml
+
