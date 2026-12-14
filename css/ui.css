@@ -43,6 +43,7 @@
 /* --- Primary: deep emerald with a muted gold hairline --- */
 .explore-button,
 .destinations-btn,
+.discover-btn,
 .pack-foot-btn,
 .book-button,
 .submit-btn,
@@ -78,6 +79,7 @@
 
 .explore-button::before,
 .destinations-btn::before,
+.discover-btn::before,
 .pack-foot-btn::before,
 .book-button::before,
 .submit-btn::before,
@@ -95,6 +97,7 @@
 
 .explore-button:hover,
 .destinations-btn:hover,
+.discover-btn:hover,
 .pack-foot-btn:hover,
 .book-button:hover,
 .submit-btn:hover,
@@ -107,6 +110,7 @@
 
 .explore-button:hover::before,
 .destinations-btn:hover::before,
+.discover-btn:hover::before,
 .pack-foot-btn:hover::before,
 .book-button:hover::before,
 .submit-btn:hover::before,
@@ -117,6 +121,7 @@
 
 .explore-button:active,
 .destinations-btn:active,
+.discover-btn:active,
 .pack-foot-btn:active,
 .book-button:active,
 .submit-btn:active,
@@ -200,10 +205,10 @@
 .discover-btn,
 .contact-btns,
 .btn-primary--ghost {
-  border-color: rgba(255, 255, 255, 0.28);
-  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.32);
+  background: rgba(255, 255, 255, 0.08);
   color: #f4f7f5;
-  box-shadow: none;
+  box-shadow: 0 8px 24px -16px rgba(0, 0, 0, 0.5);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
@@ -360,6 +365,25 @@ input::placeholder,
 textarea::placeholder {
   color: #8b9a95;
   opacity: 1;
+}
+
+/* Ensure AOS scroll-reveal never blocks card hover transforms or delays */
+[data-aos].aos-animate:is(
+  .packets,
+  .tour-pack,
+  .whyChoose-cards,
+  .testimonials-packs,
+  .destination-card,
+  .seasonal-card,
+  .tour-card,
+  .standards-packs,
+  .leaders-packs,
+  .salon-pack
+):hover {
+  transform: translateY(-6px);
+  transition-delay: 0s !important;
+  transition-duration: 0.35s !important;
+  transition-timing-function: var(--ease-spring) !important;
 }
 
 /* Keep AOS content readable when motion is reduced or JS is unavailable */
