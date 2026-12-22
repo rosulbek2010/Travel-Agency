@@ -55,57 +55,97 @@
       backTop: 'Sahifa boshiga qaytish',
       introSub: 'Sayohat Agentligi',
       formError: 'Iltimos, belgilangan maydonlarni toʻgʻri va toʻliq toʻldiring.',
-      formSuccess:
-        '<strong>Maydonlar tekshirildi.</strong> Ushbu versiyada server (backend) ulanmagan — maʼlumotingizni ' +
-        'hoziroq <a href="https://t.me/m_rosul010" target="_blank" rel="noopener noreferrer">Telegram (@m_rosul010)</a>, ' +
+      formSending: 'Yuborilmoqda...',
+      formSaved:
+        '<strong>Soʻrovingiz qabul qilindi!</strong> Ariza raqami: <strong>{REF}</strong>. Mutaxassisimiz tez orada siz bilan bogʻlanadi. Shoshilinch aloqa: ' +
+        '<a href="https://t.me/m_rosul010" target="_blank" rel="noopener noreferrer">@m_rosul010</a> yoki ' +
+        '<a href="tel:+998917585020">+998 91 758 50 20</a>.',
+      formFallback:
+        '<strong>Maydonlar tekshirildi.</strong> Serverga ulanib boʻlmadi — maʼlumotingizni hoziroq ' +
+        '<a href="https://t.me/m_rosul010" target="_blank" rel="noopener noreferrer">Telegram (@m_rosul010)</a>, ' +
         '<a href="tel:+998917585020">+998 91 758 50 20</a> yoki ' +
-        '<a href="{MAILTO}">pochta orqali tayyor xat sifatida</a> yuborishingiz mumkin.'
+        '<a href="{MAILTO}">pochta orqali tayyor xat sifatida</a> yuborishingiz mumkin.',
+      packagesCount: '{N} ta tanlangan paket mavjud',
+      prevSlide: 'Oldingi',
+      nextSlide: 'Keyingi'
     },
     'uz-Cyrl': {
       backTop: 'Саҳифа бошига қайтиш',
       introSub: 'Саёҳат Агентлиги',
       formError: 'Илтимос, белгиланган майдонларни тўғри ва тўлиқ тўлдиринг.',
-      formSuccess:
-        '<strong>Майдонлар текширилди.</strong> Ушбу версияда сервер (backend) уланмаган — маълумотингизни ' +
-        'ҳозироқ <a href="https://t.me/m_rosul010" target="_blank" rel="noopener noreferrer">Telegram (@m_rosul010)</a>, ' +
+      formSending: 'Юборилмоқда...',
+      formSaved:
+        '<strong>Сўровингиз қабул қилинди!</strong> Ариза рақами: <strong>{REF}</strong>. Мутахассисимиз тез орада сиз билан боғланади. Шошилинч алоқа: ' +
+        '<a href="https://t.me/m_rosul010" target="_blank" rel="noopener noreferrer">@m_rosul010</a> ёки ' +
+        '<a href="tel:+998917585020">+998 91 758 50 20</a>.',
+      formFallback:
+        '<strong>Майдонлар текширилди.</strong> Серверга уланиб бўлмади — маълумотингизни ҳозироқ ' +
+        '<a href="https://t.me/m_rosul010" target="_blank" rel="noopener noreferrer">Telegram (@m_rosul010)</a>, ' +
         '<a href="tel:+998917585020">+998 91 758 50 20</a> ёки ' +
-        '<a href="{MAILTO}">почта орқали тайёр хат сифатида</a> юборишингиз мумкин.'
+        '<a href="{MAILTO}">почта орқали тайёр хат сифатида</a> юборишингиз мумкин.',
+      packagesCount: '{N} та танланган пакет мавжуд',
+      prevSlide: 'Олдинги',
+      nextSlide: 'Кейинги'
     },
     ru: {
       backTop: 'Наверх',
       introSub: 'Туристическое агентство',
       formError: 'Пожалуйста, корректно заполните отмеченные поля.',
-      formSuccess:
-        '<strong>Поля проверены.</strong> В этой версии сервер не подключён — отправьте заявку напрямую через ' +
+      formSending: 'Отправка...',
+      formSaved:
+        '<strong>Заявка успешно сохранена!</strong> Номер обращения: <strong>{REF}</strong>. Наш специалист свяжется с вами в ближайшее время. Срочная связь: ' +
+        '<a href="https://t.me/m_rosul010" target="_blank" rel="noopener noreferrer">@m_rosul010</a> или ' +
+        '<a href="tel:+998917585020">+998 91 758 50 20</a>.',
+      formFallback:
+        '<strong>Поля проверены.</strong> Сервер сейчас недоступен — отправьте заявку напрямую через ' +
         '<a href="https://t.me/m_rosul010" target="_blank" rel="noopener noreferrer">Telegram (@m_rosul010)</a>, ' +
         '<a href="tel:+998917585020">+998 91 758 50 20</a> или ' +
-        '<a href="{MAILTO}">готовым письмом на почту</a>.'
+        '<a href="{MAILTO}">готовым письмом на почту</a>.',
+      packagesCount: 'Доступно пакетов: {N}',
+      prevSlide: 'Предыдущий',
+      nextSlide: 'Следующий'
     },
     en: {
       backTop: 'Back to top',
       introSub: 'Travel Agency',
       formError: 'Please complete the highlighted fields correctly.',
-      formSuccess:
-        '<strong>Fields validated.</strong> No backend server is connected in this build — send your request via ' +
+      formSending: 'Submitting...',
+      formSaved:
+        '<strong>Inquiry received!</strong> Reference: <strong>{REF}</strong>. Our advisor will contact you shortly. Direct desk: ' +
+        '<a href="https://t.me/m_rosul010" target="_blank" rel="noopener noreferrer">@m_rosul010</a> or ' +
+        '<a href="tel:+998917585020">+998 91 758 50 20</a>.',
+      formFallback:
+        '<strong>Fields validated.</strong> Server is offline — send your request right away via ' +
         '<a href="https://t.me/m_rosul010" target="_blank" rel="noopener noreferrer">Telegram (@m_rosul010)</a>, ' +
         '<a href="tel:+998917585020">+998 91 758 50 20</a>, or ' +
-        '<a href="{MAILTO}">a pre-filled email</a>.'
+        '<a href="{MAILTO}">a pre-filled email</a>.',
+      packagesCount: '{N} curated packages available',
+      prevSlide: 'Previous',
+      nextSlide: 'Next'
     },
     tr: {
       backTop: 'Yukarı çık',
       introSub: 'Seyahat Acentesi',
       formError: 'Lütfen işaretli alanları doğru şekilde doldurun.',
-      formSuccess:
-        '<strong>Alanlar doğrulandı.</strong> Bu sürümde sunucu (backend) bağlı değildir — talebinizi hemen ' +
+      formSending: 'Gönderiliyor...',
+      formSaved:
+        '<strong>Talebiniz alındı!</strong> Başvuru kodu: <strong>{REF}</strong>. Danışmanımız en kısa sürede sizinle iletişime geçecektir. Hızlı iletişim: ' +
+        '<a href="https://t.me/m_rosul010" target="_blank" rel="noopener noreferrer">@m_rosul010</a> veya ' +
+        '<a href="tel:+998917585020">+998 91 758 50 20</a>.',
+      formFallback:
+        '<strong>Alanlar doğrulandı.</strong> Sunucuya ulaşılamadı — talebinizi hemen ' +
         '<a href="https://t.me/m_rosul010" target="_blank" rel="noopener noreferrer">Telegram (@m_rosul010)</a>, ' +
         '<a href="tel:+998917585020">+998 91 758 50 20</a> veya ' +
-        '<a href="{MAILTO}">hazır e-posta</a> ile gönderebilirsiniz.'
+        '<a href="{MAILTO}">hazır e-posta</a> ile gönderebilirsiniz.',
+      packagesCount: '{N} seçkin paket mevcut',
+      prevSlide: 'Önceki',
+      nextSlide: 'Sonraki'
     }
   };
 
   /* Preserve brand names, acronyms, codes and emails in Cyrillic conversion */
   var KEEP_LATIN_RE =
-    /(SAFAR|Telegram|Instagram|WhatsApp|Uzbekistan Airways|Turkish Airlines|Emirates|Four Seasons|Marriott Luxury|Jumeirah|Burj Khalifa|Rooms Hotel Kazbegi|Chateau Mukhrani|Hyatt Regency|Yandex|UNESCO|IATA|STARS COLLECTION|SKYWARDS|TAS–IST|TAS–NRT|TAS \/ UTTT|TAS|VIP|UZT|FR|EN|RU|UZ|Michelin|Museum|Gulfstream|@m_rosul010|info@safar\.uz|concierge@safar\.uz|ism@pochta\.uz)/g;
+    /(SAFAR|Telegram|Instagram|WhatsApp|Uzbekistan Airways|Turkish Airlines|Emirates|Four Seasons|Marriott Luxury|Jumeirah|Burj Khalifa|Rooms Hotel Kazbegi|Chateau Mukhrani|Hyatt Regency|Yandex|UNESCO|IATA|STARS COLLECTION|SKYWARDS|TAS–IST|TAS–NRT|TAS \/ UTTT|TAS|VIP|UZT|FR|EN|RU|UZ|Michelin|Museum|Gulfstream|@m_rosul010|rosulbekcode2010@gmail\.com|ism@pochta\.uz)/g;
 
   function convertChunkToCyrillic(chunk) {
     var s = chunk;

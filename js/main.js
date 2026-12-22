@@ -1,11 +1,19 @@
 /* ============================================================
-   SAFAR TRAVEL AGENCY — LIGHTWEIGHT INTERACTIVE ENHANCEMENTS
-   Vanilla JS only: AOS init, scroll header, mobile nav UX,
-   back-to-top control, and inline form validation.
+   SAFAR TRAVEL AGENCY — INTERACTIVE ENGINE (main.js)
+   Vanilla JS: Intro, AOS, scroll controls, mobile nav,
+   category filtering, testimonials slider, and backend API forms.
    ============================================================ */
 
 (function () {
   'use strict';
+
+  function i18nUI(key, fallback) {
+    return (window.SAFAR_I18N && window.SAFAR_I18N.ui(key)) || fallback || '';
+  }
+
+  function currentLang() {
+    return (window.SAFAR_I18N && window.SAFAR_I18N.getLang()) || 'uz';
+  }
 
   /* 0. Premium one-time session intro animation (~2.2s, skippable on click) */
   var reducedMotion =
@@ -22,8 +30,7 @@
       window.sessionStorage.setItem('safar_intro_seen', '1');
     } catch (e) {}
 
-    var introSubText =
-      (window.SAFAR_I18N && window.SAFAR_I18N.ui('introSub')) || 'Sayohat Agentligi';
+    var introSubText = i18nUI('introSub', 'Sayohat Agentligi');
     var intro = document.createElement('div');
     intro.className = 'site-intro';
     intro.setAttribute('role', 'presentation');
@@ -99,10 +106,7 @@
     scrollTopBtn = document.createElement('button');
     scrollTopBtn.type = 'button';
     scrollTopBtn.className = 'scroll-top-btn';
-    scrollTopBtn.setAttribute(
-      'aria-label',
-      (window.SAFAR_I18N && window.SAFAR_I18N.ui('backTop')) || 'Sahifa boshiga qaytish'
-    );
+    scrollTopBtn.setAttribute('aria-label', i18nUI('backTop', 'Sahifa boshiga qaytish'));
     scrollTopBtn.innerHTML = '<i class="fa-solid fa-arrow-up" aria-hidden="true"></i>';
     scrollTopBtn.addEventListener('click', function () {
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -145,12 +149,190 @@
     });
   }
 
-  /* 5. Inline validation & UX feedback for inquiry/contact forms */
+  /* 5. Tour Category Filter (Home #tours & Tours page #paketlar) */
+  function setupTourFilter(navSelector, gridSelector, cardSelector, counterSelector) {
+    var nav = document.querySelector(navSelector);
+    var grid = document.querySelector(gridSelector);
+    if (!nav || !grid) return;
+
+    var buttons = nav.querySelectorAll('[data-filter]');
+    var cards = grid.querySelectorAll(cardSelector);
+    var counterEl = counterSelector ? document.querySelector(counterSelector) : null;
+    if (!buttons.length || !cards.length) return;
+
+    function applyFilter(filterKey, fromClick) {
+      var visibleCount = 0;
+
+      buttons.forEach(function (btn) {
+        var active = btn.getAttribute('data-filter') === filterKey;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        if (active && fromClick && typeof btn.scrollIntoView === 'function') {
+          btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        }
+      });
+
+      grid.classList.toggle('is-filtered', filterKey !== 'all');
+
+      cards.forEach(function (card) {
+        var cats = (card.getAttribute('data-category') || '').split(/\s+/);
+        var match = filterKey === 'all' || cats.indexOf(filterKey) !== -1;
+
+        card.classList.remove('is-filtering-in');
+        if (match) {
+          visibleCount++;
+          card.classList.remove('is-hidden');
+          card.classList.add('aos-animate');
+          if (fromClick) {
+            void card.offsetWidth;
+            card.classList.add('is-filtering-in');
+          }
+        } else {
+          card.classList.add('is-hidden');
+        }
+      });
+
+      if (counterEl) {
+        var tpl = i18nUI('packagesCount', '{N} ta tanlangan paket mavjud');
+        counterEl.textContent = tpl.replace('{N}', String(visibleCount));
+      }
+    }
+
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        var key = btn.getAttribute('data-filter') || 'all';
+        applyFilter(key, true);
+        if (window.AOS && typeof window.AOS.refresh === 'function') {
+          window.AOS.refresh();
+        }
+      });
+    });
+
+    // Update counter cleanly when language switches
+    var langWrap = document.querySelector('.lang-switcher');
+    if (langWrap) {
+      langWrap.addEventListener('click', function () {
+        window.setTimeout(function () {
+          var activeBtn = nav.querySelector('[data-filter].active');
+          if (activeBtn && counterEl) {
+            applyFilter(activeBtn.getAttribute('data-filter') || 'all', false);
+          }
+        }, 20);
+      });
+    }
+  }
+
+  setupTourFilter('.tours-btns', '.tours-packs-container', '.tour-pack', null);
+  setupTourFilter('.hero-bottom-btns', '.luxury-container', '.tour-card', '.luxury-head-right span');
+
+  /* 6. Testimonials Responsive Slider Controls (Tablet & Mobile) */
+  (function initTestimonialsSlider() {
+    var track = document.querySelector('.testimonials-main');
+    var wrapper = document.querySelector('.testimonials-wrapper');
+    if (!track || !wrapper) return;
+
+    var slides = Array.prototype.slice.call(track.querySelectorAll('.testimonials-packs'));
+    if (slides.length < 2) return;
+
+    var controls = document.createElement('div');
+    controls.className = 'testimonials-controls';
+
+    var prevBtn = document.createElement('button');
+    prevBtn.type = 'button';
+    prevBtn.className = 'slider-nav-btn';
+    prevBtn.setAttribute('aria-label', i18nUI('prevSlide', 'Oldingi'));
+    prevBtn.innerHTML = '<i class="fa-solid fa-chevron-left" aria-hidden="true"></i>';
+
+    var nextBtn = document.createElement('button');
+    nextBtn.type = 'button';
+    nextBtn.className = 'slider-nav-btn';
+    nextBtn.setAttribute('aria-label', i18nUI('nextSlide', 'Keyingi'));
+    nextBtn.innerHTML = '<i class="fa-solid fa-chevron-right" aria-hidden="true"></i>';
+
+    var dotsWrap = document.createElement('div');
+    dotsWrap.className = 'testimonials-dots';
+
+    var dots = slides.map(function (_, idx) {
+      var dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = 'testimonials-dot' + (idx === 0 ? ' is-active' : '');
+      dot.setAttribute('aria-label', String(idx + 1));
+      dot.addEventListener('click', function () {
+        goToSlide(idx);
+      });
+      dotsWrap.appendChild(dot);
+      return dot;
+    });
+
+    controls.appendChild(prevBtn);
+    controls.appendChild(dotsWrap);
+    controls.appendChild(nextBtn);
+    wrapper.appendChild(controls);
+
+    var currentIndex = 0;
+
+    function updateControls(idx) {
+      currentIndex = Math.max(0, Math.min(slides.length - 1, idx));
+      dots.forEach(function (d, i) {
+        d.classList.toggle('is-active', i === currentIndex);
+      });
+      prevBtn.disabled = currentIndex === 0;
+      nextBtn.disabled = currentIndex === slides.length - 1;
+    }
+
+    function goToSlide(idx) {
+      var clamped = Math.max(0, Math.min(slides.length - 1, idx));
+      var slide = slides[clamped];
+      if (!slide) return;
+      var targetLeft = slide.offsetLeft - Math.max(0, (track.clientWidth - slide.offsetWidth) / 2);
+      track.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+      updateControls(clamped);
+    }
+
+    prevBtn.addEventListener('click', function () {
+      goToSlide(currentIndex - 1);
+    });
+
+    nextBtn.addEventListener('click', function () {
+      goToSlide(currentIndex + 1);
+    });
+
+    var rafPending = false;
+    track.addEventListener(
+      'scroll',
+      function () {
+        if (rafPending) return;
+        rafPending = true;
+        window.requestAnimationFrame(function () {
+          rafPending = false;
+          var center = track.scrollLeft + track.clientWidth / 2;
+          var bestIdx = 0;
+          var bestDist = Infinity;
+          slides.forEach(function (s, i) {
+            var sCenter = s.offsetLeft + s.offsetWidth / 2;
+            var dist = Math.abs(sCenter - center);
+            if (dist < bestDist) {
+              bestDist = dist;
+              bestIdx = i;
+            }
+          });
+          updateControls(bestIdx);
+        });
+      },
+      { passive: true }
+    );
+
+    updateControls(0);
+  })();
+
+  /* 7. Inquiry & Contact Forms -> Real Backend API (/api/inquiries) + Honest Fallback */
   var forms = document.querySelectorAll('form.inquiry-container, form.inputs-main');
 
   forms.forEach(function (form) {
     form.setAttribute('novalidate', '');
 
+    var submitBtn = form.querySelector('button[type="submit"]');
     var feedback = document.createElement('div');
     feedback.className = 'form-feedback';
     feedback.setAttribute('role', 'status');
@@ -189,39 +371,113 @@
         }
       });
 
+      var emailField = form.querySelector('input[type="email"]');
+      if (emailField && (emailField.value || '').trim()) {
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailField.value.trim())) {
+          emailField.classList.add('is-invalid');
+          emailField.setAttribute('aria-invalid', 'true');
+          if (!firstInvalid) firstInvalid = emailField;
+        }
+      }
+
       if (firstInvalid) {
         feedback.className = 'form-feedback form-feedback--error is-visible';
-        feedback.textContent =
-          (window.SAFAR_I18N && window.SAFAR_I18N.ui('formError')) ||
-          'Iltimos, belgilangan maydonlarni toʻgʻri va toʻliq toʻldiring.';
+        feedback.textContent = i18nUI('formError', 'Iltimos, belgilangan maydonlarni toʻgʻri va toʻliq toʻldiring.');
         firstInvalid.focus();
         return;
       }
 
       var formData = new FormData(form);
+      var payload = {
+        sourcePage: form.classList.contains('inputs-main') ? 'contact' : 'home',
+        fullName: String(formData.get('fullname') || formData.get('name') || '').trim(),
+        phone: String(formData.get('phone') || '').trim(),
+        email: String(formData.get('email') || '').trim(),
+        destination: String(formData.get('destination') || '').trim(),
+        departureDate: String(formData.get('dates') || formData.get('date') || '').trim(),
+        travelersCount: String(formData.get('travelers') || '').trim(),
+        budgetTier: String(formData.get('budget') || '').trim(),
+        notes: String(formData.get('preferences') || formData.get('comment') || '').trim(),
+        preferredLanguage: currentLang()
+      };
+
       var lines = [];
       formData.forEach(function (val, key) {
         var clean = String(val || '').trim();
         if (clean) lines.push(key + ': ' + clean);
       });
       var mailtoHref =
-        'mailto:info@safar.uz?subject=' +
+        'mailto:rosulbekcode2010@gmail.com?subject=' +
         encodeURIComponent('SAFAR — Sayohat boʻyicha soʻrov') +
         '&body=' +
         encodeURIComponent(lines.join('\n'));
 
-      var successTpl =
-        (window.SAFAR_I18N && window.SAFAR_I18N.ui('formSuccess')) ||
-        '<strong>Maydonlar tekshirildi.</strong> Ushbu versiyada server (backend) ulanmagan — maʼlumotingizni ' +
-          'hoziroq <a href="https://t.me/m_rosul010" target="_blank" rel="noopener noreferrer">Telegram (@m_rosul010)</a>, ' +
-          '<a href="tel:+998917585020">+998 91 758 50 20</a> yoki ' +
-          '<a href="{MAILTO}">pochta orqali tayyor xat sifatida</a> yuborishingiz mumkin.';
-      feedback.className = 'form-feedback form-feedback--success is-visible';
-      feedback.innerHTML = successTpl.replace('{MAILTO}', mailtoHref);
+      function showFallback() {
+        var tpl = i18nUI(
+          'formFallback',
+          '<strong>Maydonlar tekshirildi.</strong> Serverga ulanib boʻlmadi — maʼlumotingizni hoziroq ' +
+            '<a href="https://t.me/m_rosul010" target="_blank" rel="noopener noreferrer">Telegram (@m_rosul010)</a>, ' +
+            '<a href="tel:+998917585020">+998 91 758 50 20</a> yoki ' +
+            '<a href="{MAILTO}">pochta orqali tayyor xat sifatida</a> yuborishingiz mumkin.'
+        );
+        feedback.className = 'form-feedback form-feedback--success is-visible';
+        feedback.innerHTML = tpl.replace('{MAILTO}', mailtoHref);
+      }
+
+      if (window.location.protocol === 'file:' || typeof window.fetch !== 'function') {
+        showFallback();
+        return;
+      }
+
+      var origBtnHtml = submitBtn ? submitBtn.innerHTML : '';
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.setAttribute('aria-busy', 'true');
+        submitBtn.textContent = i18nUI('formSending', 'Yuborilmoqda...');
+      }
+
+      window
+        .fetch('/api/inquiries', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        })
+        .then(function (res) {
+          return res.json().then(function (data) {
+            return { ok: res.ok, status: res.status, data: data };
+          });
+        })
+        .then(function (result) {
+          if (result.ok && result.data && result.data.ok) {
+            var ref = result.data.reference || 'SAF';
+            var savedTpl = i18nUI(
+              'formSaved',
+              '<strong>Soʻrovingiz qabul qilindi!</strong> Ariza raqami: <strong>{REF}</strong>.'
+            );
+            feedback.className = 'form-feedback form-feedback--success is-visible';
+            feedback.innerHTML = savedTpl.replace('{REF}', ref);
+            form.reset();
+          } else if (result.status === 400) {
+            feedback.className = 'form-feedback form-feedback--error is-visible';
+            feedback.textContent = i18nUI('formError', 'Iltimos, maydonlarni tekshiring.');
+          } else {
+            showFallback();
+          }
+        })
+        .catch(function () {
+          showFallback();
+        })
+        .finally(function () {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.removeAttribute('aria-busy');
+            submitBtn.innerHTML = origBtnHtml;
+          }
+        });
     });
   });
 
-  /* 6. Graceful fallback for any image that fails to load */
+  /* 8. Graceful fallback for any image that fails to load */
   document.addEventListener(
     'error',
     function (e) {
@@ -238,4 +494,3 @@
     true
   );
 })();
-

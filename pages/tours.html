@@ -139,14 +139,14 @@
 
           <div class="hero-bottom">
 
-            <!-- Paketlarga tezkor oʻtish havolalari (filtr emas: har biri tegishli kartaga olib boradi) -->
+            <!-- Paketlarni kategoriya boʻyicha filtrlash -->
             <nav class="hero-bottom-btns" aria-label="Paketlarga tezkor oʻtish" data-aos="fade-up" data-aos-delay="160">
-              <a class="bottom-btn-first" href="#paketlar" aria-current="true">Barcha paketlar (6)</a>
-              <a class="bottom-btn" href="#tur-maldiv">Hashamat va asal oyi</a>
-              <a class="bottom-btn" href="#tur-ipak-yoli">Madaniy meros</a>
-              <a class="bottom-btn" href="#tur-turkiya">Shahar sayohatlari</a>
-              <a class="bottom-btn" href="#tur-gruziya">Tabiat va togʻ sayohati</a>
-              <a class="bottom-btn" href="#tur-baa">Salomatlik va dam olish</a>
+              <a class="bottom-btn-first active" href="#paketlar" data-filter="all" aria-pressed="true">Barcha paketlar (6)</a>
+              <a class="bottom-btn" href="#paketlar" data-filter="luxury" aria-pressed="false">Hashamat va asal oyi</a>
+              <a class="bottom-btn" href="#paketlar" data-filter="heritage" aria-pressed="false">Madaniy meros</a>
+              <a class="bottom-btn" href="#paketlar" data-filter="city" aria-pressed="false">Shahar sayohatlari</a>
+              <a class="bottom-btn" href="#paketlar" data-filter="nature" aria-pressed="false">Tabiat va togʻ sayohati</a>
+              <a class="bottom-btn" href="#paketlar" data-filter="wellness" aria-pressed="false">Salomatlik va dam olish</a>
             </nav>
 
           </div>
@@ -174,7 +174,7 @@
           <div class="luxury-container">
 
           <!-- Tur kartasi: Ipak yoʻlining imperator odisseyasi -->
-          <article class="tour-card" id="tur-ipak-yoli" data-aos="fade-up">
+          <article class="tour-card" id="tur-ipak-yoli" data-category="heritage luxury" data-aos="fade-up">
 
             <div class="tour-card-header">
               <img src="../assets/img/tours/tour-first.png" alt="Gʻurub paytida yoritilgan Registon maydoni: uchta madrasa va maydon boʻylab yurgan sayyohlar" class="tour-image" width="374" height="256" loading="lazy">
@@ -237,7 +237,7 @@
           </article>
 
           <!-- Tur kartasi: Bosfor va Peri minoralari -->
-          <article class="tour-card" id="tur-turkiya" data-aos="fade-up" data-aos-delay="100">
+          <article class="tour-card" id="tur-turkiya" data-category="city luxury" data-aos="fade-up" data-aos-delay="100">
 
             <div class="tour-card-header">
               <img src="../assets/img/tours/tour-second.png" alt="Kappadokiya tepaligidagi terrasada juftlik nonushta qilmoqda, tong shafaqli osmonda esa koʻplab havo sharlari uchmoqda" class="tour-image" width="374" height="256" loading="lazy">
@@ -300,7 +300,7 @@
           </article>
 
           <!-- Tur kartasi: Arabiston kechalari va sahro sarobi -->
-          <article class="tour-card" id="tur-baa" data-aos="fade-up">
+          <article class="tour-card" id="tur-baa" data-category="wellness luxury" data-aos="fade-up">
 
             <div class="tour-card-header">
               <img src="../assets/img/tours/tour-third.png" alt="Oy nurida yoritilgan sahroda chiroqlar bilan bezatilgan shaxsiy hovuz va chodirsimon glemping villalar" class="tour-image" width="374" height="256" loading="lazy">
@@ -363,7 +363,7 @@
           </article>
 
           <!-- Tur kartasi: Firʼavnlar va muqaddas Nil -->
-          <article class="tour-card" id="tur-misr" data-aos="fade-up" data-aos-delay="100">
+          <article class="tour-card" id="tur-misr" data-category="heritage" data-aos="fade-up" data-aos-delay="100">
 
             <div class="tour-card-header">
               <img src="../assets/img/tours/tour-fourth.png" alt="Nil daryosida quyosh botishida qadimiy ibodatxona yonidan suzib oʻtayotgan anʼanaviy yelkanli dau" class="tour-image" width="374" height="256" loading="lazy">
@@ -426,7 +426,7 @@
           </article>
 
           <!-- Tur kartasi: Moviy jannat dargohi -->
-          <article class="tour-card" id="tur-maldiv" data-aos="fade-up">
+          <article class="tour-card" id="tur-maldiv" data-category="luxury wellness" data-aos="fade-up">
 
             <div class="tour-card-header">
               <img src="../assets/img/tours/tour-fifth.png" alt="Moviy lagunadagi suv usti villa: terrasada oʻtirgan juftlik, atrofda palma daraxtlari" class="tour-image" width="374" height="256" loading="lazy">
@@ -489,7 +489,7 @@
           </article>
 
           <!-- Tur kartasi: Tbilisi va Qozbegi togʻ oromgohi -->
-          <article class="tour-card" id="tur-gruziya" data-aos="fade-up" data-aos-delay="100">
+          <article class="tour-card" id="tur-gruziya" data-category="nature wellness" data-aos="fade-up" data-aos-delay="100">
 
             <div class="tour-card-header">
               <img src="../assets/img/tours/tour-sixth.png" alt="Yashil togʻ yonbagʻrida Gergeti Muqaddas Uchlik cherkovi va uzoqdagi qorli Qozbegi choʻqqisi" class="tour-image" width="374" height="256" loading="lazy">
@@ -729,7 +729,7 @@
               </li>
               <li>
                 <img src="../assets/icons/header-footer/footer-contact4.png" alt="" width="15" height="12" loading="lazy">
-                <a href="mailto:info@safar.uz">info@safar.uz</a>
+                <a href="mailto:rosulbekcode2010@gmail.com">rosulbekcode2010@gmail.com</a>
               </li>
             </ul>
           </div>
@@ -755,11 +755,11 @@
   </div>
 
   <script src="https://unpkg.com/aos@2.3.4/dist/aos.js" defer></script>
-  <script src="../js/i18n-dict.js" defer></script>
-  <script src="../js/i18n-dict-en.js" defer></script>
-  <script src="../js/i18n-dict-ru.js" defer></script>
-  <script src="../js/i18n-dict-tr.js" defer></script>
-  <script src="../js/i18n.js" defer></script>
+  <script src="../js/i18n/dict-base.js" defer></script>
+  <script src="../js/i18n/dict-en.js" defer></script>
+  <script src="../js/i18n/dict-ru.js" defer></script>
+  <script src="../js/i18n/dict-tr.js" defer></script>
+  <script src="../js/i18n/engine.js" defer></script>
   <script src="../js/main.js" defer></script>
 </body>
 

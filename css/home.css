@@ -542,10 +542,13 @@
 
 /* Category Filter Chips */
 .tours-btns {
+  width: 100%;
+  max-width: 100%;
   gap: 12px;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
+  align-items: center;
 }
 
 .tours-btns a {
@@ -583,8 +586,13 @@
 .tours-packs-container {
   width: 100%;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 28px;
+}
+
+.tours-packs-container.is-filtered {
+  grid-template-columns: repeat(auto-fit, minmax(260px, 340px));
+  justify-content: center;
 }
 
 /* Single Tour Pack Card */
@@ -935,16 +943,19 @@
   padding: 130px 0;
   background-color: var(--color-surface-soft);
   position: relative;
+  overflow-x: clip;
 }
 
 .testimonials-wrapper {
   max-width: 1320px;
+  width: 100%;
+  min-width: 0;
   margin: 0 auto;
   padding: 0 48px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 52px;
+  gap: 44px;
 }
 
 .testimonials-container {
@@ -984,14 +995,18 @@
 
 .testimonials-main {
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 32px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
 }
 
 .testimonials-packs {
+  min-width: 0;
+  max-width: 100%;
   border-radius: 20px;
-  padding: 36px 32px;
+  padding: 34px 28px;
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
   box-shadow: var(--shadow-sm);
@@ -1017,7 +1032,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 10px 12px;
 }
 
 .packs-about-destination {
@@ -1027,7 +1043,9 @@
   border: 1px solid var(--color-border);
   display: inline-flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 6px;
+  max-width: 100%;
 }
 
 .packs-about-destination p {
@@ -1052,6 +1070,16 @@
   font-size: 16px;
   line-height: 1.65;
   letter-spacing: 0.1px;
+  overflow-wrap: break-word;
+}
+
+.packs-about-description p {
+  color: var(--color-text-main);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 15.5px;
+  line-height: 1.65;
+  overflow-wrap: break-word;
 }
 
 .testimonials-packs-profil {
@@ -1374,13 +1402,22 @@
   }
 
   .destinations-container {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 28px;
   }
 
   .tours-packs-container {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 24px;
+  }
+
+  .testimonials-main {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .testimonials-packs {
+    padding: 28px 22px;
   }
 
   .whyChoose-wrapper {
@@ -1449,12 +1486,34 @@
   }
 
   .destinations-container {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 24px;
   }
 
-  .tours-packs-container {
-    grid-template-columns: 1fr;
+  .tours-btns {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 12px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 4px 2px 10px;
+  }
+
+  .tours-btns::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tours-btns a {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    scroll-snap-align: start;
+  }
+
+  .tours-packs-container,
+  .tours-packs-container.is-filtered {
+    grid-template-columns: minmax(0, 1fr);
     gap: 24px;
   }
 
@@ -1475,8 +1534,25 @@
   }
 
   .testimonials-main {
-    grid-template-columns: 1fr;
-    gap: 24px;
+    display: grid;
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(290px, 78%);
+    gap: 20px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 4px 2px 14px;
+  }
+
+  .testimonials-main::-webkit-scrollbar {
+    display: none;
+  }
+
+  .testimonials-packs {
+    scroll-snap-align: center;
+    padding: 28px 24px;
   }
 
   .hero-btns {

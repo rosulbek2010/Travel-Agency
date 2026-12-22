@@ -40,7 +40,7 @@
     "name": "SAFAR Sayohat Agentligi",
     "description": "Toshkentdan dunyoga individual hashamatli sayohatlar, toʻgʻridan-toʻgʻri reyslar va 24/7 yordam.",
     "telephone": "+998917585020",
-    "email": "info@safar.uz",
+    "email": "rosulbekcode2010@gmail.com",
     "address": {
       "@type": "PostalAddress",
       "streetAddress": "Amir Temur shoh koʻchasi",
@@ -428,18 +428,18 @@
 
             <!-- Tur tugmalari boshi -->
             <nav class="tours-btns" aria-label="Tur turlari boʻyicha oʻtish" data-aos="fade-up" data-aos-delay="100">
-              <a href="#tours-list" class="active" aria-current="true">Barcha turlar</a>
-              <a href="#pack-maldiv">Plyaj dam olishi</a>
-              <a href="#pack-istanbul">Shahar sayohatlari</a>
-              <a href="#pack-dubay">Sarguzashtlar</a>
-              <a href="#pack-misr">Madaniy meros</a>
+              <a href="#tours-list" class="active" data-filter="all" aria-pressed="true">Barcha turlar</a>
+              <a href="#tours-list" data-filter="beach" aria-pressed="false">Plyaj dam olishi</a>
+              <a href="#tours-list" data-filter="city" aria-pressed="false">Shahar sayohatlari</a>
+              <a href="#tours-list" data-filter="adventure" aria-pressed="false">Sarguzashtlar</a>
+              <a href="#tours-list" data-filter="heritage" aria-pressed="false">Madaniy meros</a>
             </nav>
             <!-- Tur tugmalari oxiri -->
 
             <!-- Tours packs start -->
             <div class="tours-packs-container" id="tours-list">
               <!-- Istanbul paketi boshi -->
-              <div class="tour-pack" id="pack-istanbul" data-aos="zoom-in-up" data-aos-delay="0">
+              <div class="tour-pack" id="pack-istanbul" data-category="city" data-aos="zoom-in-up" data-aos-delay="0">
                 <div class="tour-pack-main">
                   <div class="pack-main-image">
                     <img src="./assets/img/home-page/tours-first.png"
@@ -486,7 +486,7 @@
               <!-- Istanbul paketi oxiri -->
 
               <!-- Dubay paketi boshi -->
-              <div class="tour-pack" id="pack-dubay" data-aos="zoom-in-up" data-aos-delay="100">
+              <div class="tour-pack" id="pack-dubay" data-category="adventure" data-aos="zoom-in-up" data-aos-delay="100">
                 <div class="tour-pack-main">
                   <div class="pack-main-image">
                     <img src="./assets/img/home-page/tours-second.png"
@@ -533,7 +533,7 @@
               <!-- Dubay paketi oxiri -->
 
               <!-- Misr paketi boshi -->
-              <div class="tour-pack" id="pack-misr" data-aos="zoom-in-up" data-aos-delay="0">
+              <div class="tour-pack" id="pack-misr" data-category="heritage adventure" data-aos="zoom-in-up" data-aos-delay="0">
                 <div class="tour-pack-main">
                   <div class="pack-main-image">
                     <img src="./assets/img/home-page/tours-third.png"
@@ -580,7 +580,7 @@
               <!-- Misr paketi oxiri -->
 
               <!-- Maldiv paketi boshi -->
-              <div class="tour-pack" id="pack-maldiv" data-aos="zoom-in-up" data-aos-delay="100">
+              <div class="tour-pack" id="pack-maldiv" data-category="beach" data-aos="zoom-in-up" data-aos-delay="100">
                 <div class="tour-pack-main">
                   <div class="pack-main-image">
                     <img src="./assets/img/home-page/tours-fourth.png"
@@ -924,7 +924,7 @@
                 bogʻlanadi.</p>
 
               <!-- inquiry-container (HTML Form) start -->
-              <form action="mailto:info@safar.uz" method="post" enctype="text/plain" class="inquiry-container">
+              <form action="mailto:rosulbekcode2010@gmail.com" method="post" enctype="text/plain" class="inquiry-container">
 
                 <!-- contact-fields start -->
                 <div class="contact-fields">
@@ -1083,7 +1083,7 @@
               </li>
               <li>
                 <img src="./assets/icons/header-footer/footer-contact4.png" alt="" width="15" height="15">
-                <a href="mailto:info@safar.uz">info@safar.uz</a>
+                <a href="mailto:rosulbekcode2010@gmail.com">rosulbekcode2010@gmail.com</a>
               </li>
             </ul>
           </div>
@@ -1113,11 +1113,11 @@
 
   </div>
   <script src="https://unpkg.com/aos@2.3.4/dist/aos.js" defer></script>
-  <script src="./js/i18n-dict.js" defer></script>
-  <script src="./js/i18n-dict-en.js" defer></script>
-  <script src="./js/i18n-dict-ru.js" defer></script>
-  <script src="./js/i18n-dict-tr.js" defer></script>
-  <script src="./js/i18n.js" defer></script>
+  <script src="./js/i18n/dict-base.js" defer></script>
+  <script src="./js/i18n/dict-en.js" defer></script>
+  <script src="./js/i18n/dict-ru.js" defer></script>
+  <script src="./js/i18n/dict-tr.js" defer></script>
+  <script src="./js/i18n/engine.js" defer></script>
   <script src="./js/main.js" defer></script>
 </body>
 
