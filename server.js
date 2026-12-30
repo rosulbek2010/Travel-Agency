@@ -3,10 +3,15 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const http = require('node:http');
-const crypto = require('node:crypto');
 const { createDatabase } = require('./db/database');
+const {
+  cleanStr,
+  validateInquiryInput,
+  validateBookingInput,
+  computeDedupeHash,
+  sendNotificationEmail
+} = require('./netlify/functions/_lib/shared');
 
-/* Load .env manually if present (zero external dependency) */
 function loadEnvFile(envPath) {
   if (!fs.existsSync(envPath)) return;
   const lines = fs.readFileSync(envPath, 'utf8').split(/\r?\n/);
@@ -20,9 +25,7 @@ function loadEnvFile(envPath) {
     if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
       val = val.slice(1, -1);
     }
-    if (!(key in process.env)) {
-      process.env[key] = val;
-    }
+    if (!(key in process.env)) process.env[key] = val;
   }
 }
 
@@ -32,16 +35,13 @@ loadEnvFile(path.join(ROOT_DIR, '.env'));
 const PORT = parseInt(process.env.PORT || '3000', 10);
 const HOST = process.env.HOST || '127.0.0.1';
 const DB_PATH = process.env.DB_PATH || path.join(ROOT_DIR, 'data', 'safar.db');
-const ADMIN_API_KEY = process.env.ADMIN_API_KEY || '';
 const RECIPIENT_EMAIL = process.env.CONTACT_RECIPIENT_EMAIL || 'rosulbekcode2010@gmail.com';
-const IP_SALT = crypto.randomBytes(16).toString('hex');
 
 const db = createDatabase(DB_PATH);
 
-/* Simple sliding-window rate limiter for POST /api/inquiries */
 const rateMap = new Map();
 const RATE_WINDOW_MS = 15 * 60 * 1000;
-const RATE_MAX_REQUESTS = 10;
+const RATE_MAX_REQUESTS = 15;
 
 function isRateLimited(ip) {
   const now = Date.now();
@@ -82,7 +82,8 @@ function sendJson(res, status, payload) {
   const body = JSON.stringify(payload);
   res.writeHead(status, {
     'Content-Type': 'application/json; charset=utf-8',
-    'Content-Length': Buffer.byteLength(body)
+    'Content-Length': Buffer.byteLength(body),
+    'Cache-Control': 'no-store'
   });
   res.end(body);
 }
@@ -112,20 +113,6 @@ function readJsonBody(req, maxBytes) {
   });
 }
 
-function cleanStr(val, maxLen) {
-  return String(val == null ? '' : val).replace(/[\u0000-\u001F\u007F]/g, ' ').trim().slice(0, maxLen);
-}
-
-function isAuthorizedAdmin(req) {
-  if (!ADMIN_API_KEY || ADMIN_API_KEY.startsWith('replace-with-')) return false;
-  const auth = req.headers.authorization || '';
-  if (!auth.startsWith('Bearer ')) return false;
-  const token = auth.slice(7).trim();
-  const a = Buffer.from(token, 'utf8');
-  const b = Buffer.from(ADMIN_API_KEY, 'utf8');
-  return a.length === b.length && crypto.timingSafeEqual(a, b);
-}
-
 function isPublicStaticPath(relPath) {
   const normalized = relPath.replace(/\\/g, '/').replace(/^\/+/, '');
   if (!normalized || normalized === 'index.html') return true;
@@ -134,7 +121,7 @@ function isPublicStaticPath(relPath) {
 }
 
 function serveStatic(req, res, pathname) {
-  let targetRel = pathname === '/' ? 'index.html' : decodeURIComponent(pathname).replace(/^\/+/, '');
+  const targetRel = pathname === '/' ? 'index.html' : decodeURIComponent(pathname).replace(/^\/+/, '');
   if (!isPublicStaticPath(targetRel)) {
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('Not found');
@@ -169,6 +156,7 @@ function serveStatic(req, res, pathname) {
 const server = http.createServer(async (req, res) => {
   const urlObj = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   const pathname = urlObj.pathname;
+  const clientIp = req.socket.remoteAddress || 'unknown';
 
   try {
     if (req.method === 'GET' && pathname === '/api/health') {
@@ -176,6 +164,7 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, {
         ok: true,
         database: 'sqlite',
+        emailNotifications: Boolean(process.env.RESEND_API_KEY),
         recipientEmail: RECIPIENT_EMAIL,
         ...stats
       });
@@ -183,49 +172,106 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === 'GET' && pathname === '/api/tours') {
       const category = cleanStr(urlObj.searchParams.get('category') || 'all', 40).toLowerCase();
-      return sendJson(res, 200, { ok: true, tours: db.listTours(category) });
+      const slug = cleanStr(urlObj.searchParams.get('slug') || '', 80).toLowerCase();
+      return sendJson(res, 200, { ok: true, tours: db.listTours(category, slug) });
     }
 
-    if (req.method === 'POST' && pathname === '/api/inquiries') {
-      const clientIp = req.socket.remoteAddress || 'unknown';
+    if (req.method === 'POST' && pathname === '/api/bookings') {
       if (isRateLimited(clientIp)) {
         return sendJson(res, 429, { ok: false, error: 'Too many requests. Please try again later.' });
       }
-
       const body = await readJsonBody(req, 32 * 1024);
-      const fullName = cleanStr(body.fullName || body.fullname || body.name, 120);
-      const phone = cleanStr(body.phone, 40);
-      const email = cleanStr(body.email, 120);
-      const destination = cleanStr(body.destination, 120);
-      const departureDate = cleanStr(body.departureDate || body.dates || body.date, 80);
-      const travelersCount = cleanStr(body.travelersCount || body.travelers, 40);
-      const budgetTier = cleanStr(body.budgetTier || body.budget, 60);
-      const notes = cleanStr(body.notes || body.preferences || body.comment, 1500);
-      const sourcePage = cleanStr(body.sourcePage || 'home', 40);
-      const preferredLanguage = cleanStr(body.preferredLanguage || 'uz', 12);
-
-      const errors = {};
-      if (fullName.length < 2) errors.fullName = 'Full name is required (min 2 characters).';
-      if (phone.replace(/\D/g, '').length < 7) errors.phone = 'Valid phone number is required (min 7 digits).';
-      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = 'Invalid email format.';
-
-      if (Object.keys(errors).length > 0) {
-        return sendJson(res, 400, { ok: false, error: 'Validation failed', fields: errors });
+      const check = validateBookingInput(body);
+      if (!check.ok) {
+        return sendJson(res, 400, { ok: false, error: 'Validation failed', fields: check.fields });
       }
 
-      const ipHash = crypto.createHash('sha256').update(clientIp + IP_SALT).digest('hex').slice(0, 16);
+      const d = check.data;
+      const dedupeHash = computeDedupeHash('booking', d.phone, d.selectedTourSlug || d.selectedTourName, d.travelDate);
+      const dup = db.findDuplicateBooking(dedupeHash);
+      if (dup) {
+        return sendJson(res, 409, {
+          ok: false,
+          error: 'Duplicate booking submission detected.',
+          reference: dup.reference
+        });
+      }
+
+      const tour = db.findTourBySlug(d.selectedTourSlug);
+      const created = db.insertBooking({
+        tourId: tour ? tour.id : null,
+        selectedTourSlug: d.selectedTourSlug,
+        selectedTourName: d.selectedTourName || (tour ? tour.tour_name : d.selectedTourSlug),
+        customerName: d.customerName,
+        email: d.email,
+        phone: d.phone,
+        travelersCount: d.travelersCount,
+        travelDate: d.travelDate,
+        additionalMessage: d.additionalMessage,
+        preferredLanguage: d.preferredLanguage,
+        dedupeHash
+      });
+
+      const emailResult = await sendNotificationEmail({
+        subject: `Yangi tur buyurtmasi — ${created.reference}`,
+        rows: [
+          ['Ariza kodi', created.reference],
+          ['Tanlangan tur', d.selectedTourName || (tour ? tour.tour_name : d.selectedTourSlug)],
+          ['Mijoz', d.customerName],
+          ['Telefon', d.phone],
+          ['Email', d.email || '—'],
+          ['Sayohatchilar', d.travelersCount],
+          ['Sana', d.travelDate || '—']
+        ]
+      });
+
+      return sendJson(res, 201, {
+        ok: true,
+        id: created.id,
+        reference: created.reference,
+        status: created.booking_status,
+        submittedAt: created.submitted_at,
+        emailNotificationSent: emailResult.sent
+      });
+    }
+
+    if (req.method === 'POST' && pathname === '/api/inquiries') {
+      if (isRateLimited(clientIp)) {
+        return sendJson(res, 429, { ok: false, error: 'Too many requests. Please try again later.' });
+      }
+      const body = await readJsonBody(req, 32 * 1024);
+      const check = validateInquiryInput(body);
+      if (!check.ok) {
+        return sendJson(res, 400, { ok: false, error: 'Validation failed', fields: check.fields });
+      }
+
+      const d = check.data;
+      const dedupeHash = computeDedupeHash('inquiry', d.phone, d.destination || d.sourcePage, d.travelDate);
+      const dup = db.findDuplicateInquiry(dedupeHash);
+      if (dup) {
+        return sendJson(res, 409, {
+          ok: false,
+          error: 'Duplicate inquiry detected.',
+          reference: dup.reference
+        });
+      }
+
       const created = db.insertInquiry({
-        sourcePage,
-        fullName,
-        phone,
-        email,
-        destination,
-        departureDate,
-        travelersCount,
-        budgetTier,
-        notes,
-        preferredLanguage,
-        ipHash
+        ...d,
+        dedupeHash
+      });
+
+      const emailResult = await sendNotificationEmail({
+        subject: `Yangi aloqa soʻrovi — ${created.reference}`,
+        rows: [
+          ['Ariza kodi', created.reference],
+          ['Mijoz', d.customerName],
+          ['Telefon', d.phone],
+          ['Email', d.email || '—'],
+          ['Yoʻnalish', d.destination || '—'],
+          ['Sana', d.travelDate || '—'],
+          ['Xabar', d.message || '—']
+        ]
       });
 
       return sendJson(res, 201, {
@@ -233,56 +279,9 @@ const server = http.createServer(async (req, res) => {
         id: created.id,
         reference: created.reference,
         status: created.status,
-        createdAt: created.created_at
+        submittedAt: created.submitted_at,
+        emailNotificationSent: emailResult.sent
       });
-    }
-
-    if (pathname.startsWith('/api/admin/')) {
-      if (!isAuthorizedAdmin(req)) {
-        return sendJson(res, 401, { ok: false, error: 'Unauthorized. Valid ADMIN_API_KEY required.' });
-      }
-
-      if (req.method === 'GET' && pathname === '/api/admin/inquiries') {
-        const status = cleanStr(urlObj.searchParams.get('status') || '', 20);
-        return sendJson(res, 200, { ok: true, inquiries: db.listInquiries(status) });
-      }
-
-      const patchMatch = pathname.match(/^\/api\/admin\/inquiries\/(\d+)$/);
-      if (req.method === 'PATCH' && patchMatch) {
-        const body = await readJsonBody(req, 4096);
-        const status = cleanStr(body.status, 20);
-        if (!['new', 'contacted', 'quoted', 'archived'].includes(status)) {
-          return sendJson(res, 400, { ok: false, error: 'Invalid status' });
-        }
-        const updated = db.updateInquiryStatus(parseInt(patchMatch[1], 10), status);
-        if (!updated) return sendJson(res, 404, { ok: false, error: 'Inquiry not found' });
-        return sendJson(res, 200, { ok: true, inquiry: updated });
-      }
-
-      if (req.method === 'POST' && pathname === '/api/admin/tours') {
-        const body = await readJsonBody(req, 16 * 1024);
-        const slug = cleanStr(body.slug, 60).toLowerCase();
-        const category = cleanStr(body.category, 80).toLowerCase();
-        const titleUz = cleanStr(body.titleUz, 140);
-        const countryUz = cleanStr(body.countryUz, 80);
-        const durationUz = cleanStr(body.durationUz, 60);
-        const priceUzs = Number(body.priceUzs);
-        if (!slug || !category || !titleUz || !countryUz || !durationUz || !Number.isFinite(priceUzs) || priceUzs < 0) {
-          return sendJson(res, 400, { ok: false, error: 'Missing or invalid tour fields' });
-        }
-        const tour = db.createTour({
-          slug,
-          category,
-          titleUz,
-          countryUz,
-          durationUz,
-          priceUzs: Math.round(priceUzs),
-          isFeatured: Boolean(body.isFeatured)
-        });
-        return sendJson(res, 201, { ok: true, tour });
-      }
-
-      return sendJson(res, 404, { ok: false, error: 'Admin endpoint not found' });
     }
 
     if (req.method === 'GET' || req.method === 'HEAD') {
@@ -303,4 +302,3 @@ if (require.main === module) {
 }
 
 module.exports = { server, db };
-

@@ -67,7 +67,9 @@
         '<a href="{MAILTO}">pochta orqali tayyor xat sifatida</a> yuborishingiz mumkin.',
       packagesCount: '{N} ta tanlangan paket mavjud',
       prevSlide: 'Oldingi',
-      nextSlide: 'Keyingi'
+      nextSlide: 'Keyingi',
+      langSelector: 'Tilni tanlash',
+      formDuplicate: 'Ushbu soʻrov yaqinda yuborilgan. Iltimos, biroz kuting yoki @m_rosul010 ga yozing.'
     },
     'uz-Cyrl': {
       backTop: 'Саҳифа бошига қайтиш',
@@ -85,7 +87,9 @@
         '<a href="{MAILTO}">почта орқали тайёр хат сифатида</a> юборишингиз мумкин.',
       packagesCount: '{N} та танланган пакет мавжуд',
       prevSlide: 'Олдинги',
-      nextSlide: 'Кейинги'
+      nextSlide: 'Кейинги',
+      langSelector: 'Тилни танлаш',
+      formDuplicate: 'Ушбу сўров яқинда юборилган. Илтимос, бироз кутинг ёки @m_rosul010 га ёзинг.'
     },
     ru: {
       backTop: 'Наверх',
@@ -103,7 +107,9 @@
         '<a href="{MAILTO}">готовым письмом на почту</a>.',
       packagesCount: 'Доступно пакетов: {N}',
       prevSlide: 'Предыдущий',
-      nextSlide: 'Следующий'
+      nextSlide: 'Следующий',
+      langSelector: 'Выбор языка',
+      formDuplicate: 'Эта заявка уже была отправлена. Пожалуйста, подождите немного или напишите в @m_rosul010.'
     },
     en: {
       backTop: 'Back to top',
@@ -121,7 +127,9 @@
         '<a href="{MAILTO}">a pre-filled email</a>.',
       packagesCount: '{N} curated packages available',
       prevSlide: 'Previous',
-      nextSlide: 'Next'
+      nextSlide: 'Next',
+      langSelector: 'Select language',
+      formDuplicate: 'This request was already submitted recently. Please wait a moment or message @m_rosul010.'
     },
     tr: {
       backTop: 'Yukarı çık',
@@ -139,13 +147,15 @@
         '<a href="{MAILTO}">hazır e-posta</a> ile gönderebilirsiniz.',
       packagesCount: '{N} seçkin paket mevcut',
       prevSlide: 'Önceki',
-      nextSlide: 'Sonraki'
+      nextSlide: 'Sonraki',
+      langSelector: 'Dil seçimi',
+      formDuplicate: 'Bu talep az önce gönderildi. Lütfen biraz bekleyin veya @m_rosul010 üzerinden yazın.'
     }
   };
 
   /* Preserve brand names, acronyms, codes and emails in Cyrillic conversion */
   var KEEP_LATIN_RE =
-    /(SAFAR|Telegram|Instagram|WhatsApp|Uzbekistan Airways|Turkish Airlines|Emirates|Four Seasons|Marriott Luxury|Jumeirah|Burj Khalifa|Rooms Hotel Kazbegi|Chateau Mukhrani|Hyatt Regency|Yandex|UNESCO|IATA|STARS COLLECTION|SKYWARDS|TAS–IST|TAS–NRT|TAS \/ UTTT|TAS|VIP|UZT|FR|EN|RU|UZ|Michelin|Museum|Gulfstream|@m_rosul010|rosulbekcode2010@gmail\.com|ism@pochta\.uz)/g;
+    /(SAFAR|Telegram|Instagram|WhatsApp|Uzbekistan Airways|Turkish Airlines|Emirates|Four Seasons|Marriott Luxury|Jumeirah|Burj Khalifa|Rooms Hotel Kazbegi|Chateau Mukhrani|Hyatt Regency|Yandex|UNESCO|IATA|STARS COLLECTION|SKYWARDS|TAS–IST|TAS–NRT|TAS \/ UTTT|TAS|VIP|UZT|FR|EN|RU|UZ|Michelin|Museum|Gulfstream|Wi-Fi|GPS|4x4|@m_rosul010|rosulbekcode2010@gmail\.com|ism@pochta\.uz)/g;
 
   function convertChunkToCyrillic(chunk) {
     var s = chunk;
@@ -161,8 +171,10 @@
       .replace(/Ya/g, 'Я').replace(/YA/g, 'Я').replace(/ya/g, 'я')
       .replace(/Ye/g, 'Е').replace(/YE/g, 'Е').replace(/ye/g, 'е')
       .replace(/Ts/g, 'Ц').replace(/TS/g, 'Ц').replace(/ts/g, 'ц');
-    // Word-initial e/E -> э/Э
-    s = s.replace(/(^|[\s(\["«„—–\-·,:;!?])E/g, '$1Э').replace(/(^|[\s(\["«„—–\-·,:;!?])e/g, '$1э');
+    // Word-initial e/E -> э/Э (including after curly opening quotes)
+    s = s
+      .replace(/(^|[\s(\["«„\u201C\u2018—–\-·,:;!?])E/g, '$1Э')
+      .replace(/(^|[\s(\["«„\u201C\u2018—–\-·,:;!?])e/g, '$1э');
     // Hard sign (tutuq belgisi)
     s = s.replace(/([\u0400-\u04FFa-zA-Z])[\u02BC\u02BB\u2019\u2018'`]/g, '$1ъ');
     // Single letters
@@ -318,7 +330,7 @@
     btn.className = 'lang-switcher__btn';
     btn.setAttribute('aria-haspopup', 'listbox');
     btn.setAttribute('aria-expanded', 'false');
-    btn.setAttribute('aria-label', 'Language selector');
+    btn.setAttribute('aria-label', (UI_MESSAGES[currentLang] || UI_MESSAGES.uz).langSelector);
     btn.innerHTML =
       '<span class="lang-flag">' + current.flag + '</span>' +
       '<span class="lang-switcher__label">' + current.short + '</span>' +
@@ -381,8 +393,10 @@
     var wrap = document.querySelector('.lang-switcher');
     if (!wrap) return;
     var current = LANGUAGES.find(function (l) { return l.code === lang; }) || LANGUAGES[0];
+    var btn = wrap.querySelector('.lang-switcher__btn');
     var flag = wrap.querySelector('.lang-switcher__btn .lang-flag');
     var label = wrap.querySelector('.lang-switcher__label');
+    if (btn) btn.setAttribute('aria-label', (UI_MESSAGES[lang] || UI_MESSAGES.uz).langSelector);
     if (flag) flag.innerHTML = current.flag;
     if (label) label.textContent = current.short;
 
@@ -398,6 +412,9 @@
     setStoredLang(lang);
     walkAndTranslate(lang);
     updateSwitcherUI(lang);
+    try {
+      document.dispatchEvent(new CustomEvent('safar:langchange', { detail: { lang: lang } }));
+    } catch (e) {}
   }
 
   window.SAFAR_I18N = {

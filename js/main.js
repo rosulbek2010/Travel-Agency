@@ -76,10 +76,15 @@
     document.documentElement.classList.add('aos-fallback');
   }
 
-  /* 2. Scroll-aware fixed header + editorial progress hairline */
+  /* 2. Scroll-aware fixed header + editorial progress hairline (cached scrollHeight) */
   var header = document.querySelector('header');
   var scrollTopBtn = null;
   var progressBar = null;
+  var maxScroll = 0;
+
+  function updateScrollBounds() {
+    maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  }
 
   function onScroll() {
     var y = window.scrollY || window.pageYOffset || 0;
@@ -90,8 +95,7 @@
       scrollTopBtn.classList.toggle('is-visible', y > 480);
     }
     if (progressBar) {
-      var docH = document.documentElement.scrollHeight - window.innerHeight;
-      var ratio = docH > 0 ? Math.min(Math.max(y / docH, 0), 1) : 0;
+      var ratio = maxScroll > 0 ? Math.min(Math.max(y / maxScroll, 0), 1) : 0;
       progressBar.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
     }
   }
@@ -114,10 +118,16 @@
     document.body.appendChild(scrollTopBtn);
   }
 
+  updateScrollBounds();
   window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', function () {
+    updateScrollBounds();
+    onScroll();
+  }, { passive: true });
+  window.addEventListener('load', updateScrollBounds, { once: true });
   onScroll();
 
-  /* 4. Mobile menu UX: close on link click / Escape & sync aria */
+  /* 4. Mobile menu UX: close on link click, outside click, resize > 868px, or Escape */
   var navToggle = document.getElementById('nav-toggle');
   var navLabel = document.querySelector('.nav-toggle-label');
   var navLinks = document.querySelectorAll('.header-nav a');
@@ -128,24 +138,33 @@
     }
   }
 
+  function closeMobileNav() {
+    if (navToggle && navToggle.checked) {
+      navToggle.checked = false;
+      syncNavAria();
+    }
+  }
+
   if (navToggle) {
     navToggle.addEventListener('change', syncNavAria);
     syncNavAria();
 
     navLinks.forEach(function (link) {
-      link.addEventListener('click', function () {
-        if (navToggle.checked) {
-          navToggle.checked = false;
-          syncNavAria();
-        }
-      });
+      link.addEventListener('click', closeMobileNav);
     });
 
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && navToggle.checked) {
-        navToggle.checked = false;
-        syncNavAria();
+    document.addEventListener('click', function (e) {
+      if (navToggle.checked && header && !header.contains(e.target)) {
+        closeMobileNav();
       }
+    });
+
+    window.addEventListener('resize', function () {
+      if (window.innerWidth > 868) closeMobileNav();
+    }, { passive: true });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeMobileNav();
     });
   }
 
@@ -196,6 +215,7 @@
         var tpl = i18nUI('packagesCount', '{N} ta tanlangan paket mavjud');
         counterEl.textContent = tpl.replace('{N}', String(visibleCount));
       }
+      updateScrollBounds();
     }
 
     buttons.forEach(function (btn) {
@@ -209,18 +229,13 @@
       });
     });
 
-    // Update counter cleanly when language switches
-    var langWrap = document.querySelector('.lang-switcher');
-    if (langWrap) {
-      langWrap.addEventListener('click', function () {
-        window.setTimeout(function () {
-          var activeBtn = nav.querySelector('[data-filter].active');
-          if (activeBtn && counterEl) {
-            applyFilter(activeBtn.getAttribute('data-filter') || 'all', false);
-          }
-        }, 20);
-      });
-    }
+    // Update counter cleanly whenever language changes
+    document.addEventListener('safar:langchange', function () {
+      var activeBtn = nav.querySelector('[data-filter].active');
+      if (activeBtn && counterEl) {
+        applyFilter(activeBtn.getAttribute('data-filter') || 'all', false);
+      }
+    });
   }
 
   setupTourFilter('.tours-btns', '.tours-packs-container', '.tour-pack', null);
@@ -324,20 +339,117 @@
     );
 
     updateControls(0);
+
+    document.addEventListener('safar:langchange', function () {
+      prevBtn.setAttribute('aria-label', i18nUI('prevSlide', 'Oldingi'));
+      nextBtn.setAttribute('aria-label', i18nUI('nextSlide', 'Keyingi'));
+    });
   })();
 
-  /* 7. Inquiry & Contact Forms -> Real Backend API (/api/inquiries) + Honest Fallback */
+  /* 7. Dynamic Tours Sync & Contact Pre-selection from URL (?tour=slug) */
+  var TOUR_DEST_MAP = {
+    'ipak-yoli': 'samarqand-buxoro',
+    turkiya: 'turkiya',
+    dubay: 'baa-dubay',
+    misr: 'misr',
+    maldiv: 'maldiv',
+    gruziya: 'boshqa'
+  };
+
+  var TOUR_CARD_ID_MAP = {
+    'ipak-yoli': 'tur-ipak-yoli',
+    turkiya: 'tur-turkiya',
+    dubay: 'tur-baa',
+    misr: 'tur-misr',
+    maldiv: 'tur-maldiv',
+    gruziya: 'tur-gruziya'
+  };
+
+  function formatUzs(num) {
+    return String(Math.round(Number(num) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
+  }
+
+  (function syncToursAndQueryPrefill() {
+    var selectedTourEl = document.getElementById('selected-tour');
+    var destEl = document.getElementById('destination');
+
+    if (selectedTourEl && window.URLSearchParams) {
+      var params = new URLSearchParams(window.location.search || '');
+      var reqTour = (params.get('tour') || '').trim().toLowerCase();
+      if (reqTour && selectedTourEl.querySelector('option[value="' + reqTour + '"]')) {
+        selectedTourEl.value = reqTour;
+        if (destEl && !destEl.value && TOUR_DEST_MAP[reqTour]) {
+          destEl.value = TOUR_DEST_MAP[reqTour];
+        }
+      }
+
+      selectedTourEl.addEventListener('change', function () {
+        var slug = selectedTourEl.value;
+        if (destEl && !destEl.value && TOUR_DEST_MAP[slug]) {
+          destEl.value = TOUR_DEST_MAP[slug];
+        }
+      });
+    }
+
+    if (window.location.protocol === 'file:' || typeof window.fetch !== 'function') return;
+    if (!document.querySelector('.luxury-container, #selected-tour')) return;
+
+    window
+      .fetch('/api/tours')
+      .then(function (res) {
+        return res.ok ? res.json() : null;
+      })
+      .then(function (data) {
+        if (!data || !data.ok || !Array.isArray(data.tours)) return;
+        data.tours.forEach(function (t) {
+          var cardId = TOUR_CARD_ID_MAP[t.slug];
+          if (cardId) {
+            var card = document.getElementById(cardId);
+            if (card) {
+              var amountEl = card.querySelector('.amount');
+              if (amountEl && t.price_uzs) {
+                amountEl.textContent = formatUzs(t.price_uzs);
+              }
+              card.setAttribute('data-tour-id', String(t.id));
+            }
+          }
+        });
+      })
+      .catch(function () {});
+  })();
+
+  /* 8. Inquiry & Booking Forms -> Backend API (/api/bookings & /api/inquiries) + Honest Fallback */
+  function findButtonLabelNode(btn) {
+    if (!btn) return null;
+    var walker = document.createTreeWalker(btn, NodeFilter.SHOW_TEXT, null);
+    var node;
+    while ((node = walker.nextNode())) {
+      if (node.nodeValue && node.nodeValue.trim()) {
+        return node;
+      }
+    }
+    return null;
+  }
+
+  var lastSubmission = { sig: '', ts: 0 };
   var forms = document.querySelectorAll('form.inquiry-container, form.inputs-main');
 
   forms.forEach(function (form) {
     form.setAttribute('novalidate', '');
 
     var submitBtn = form.querySelector('button[type="submit"]');
+    var submitLabelNode = findButtonLabelNode(submitBtn);
     var feedback = document.createElement('div');
     feedback.className = 'form-feedback';
     feedback.setAttribute('role', 'status');
     feedback.setAttribute('aria-live', 'polite');
     form.appendChild(feedback);
+
+    document.addEventListener('safar:langchange', function () {
+      if (feedback.classList.contains('form-feedback--error') && feedback.classList.contains('is-visible')) {
+        feedback.textContent = i18nUI('formError', 'Iltimos, belgilangan maydonlarni toʻgʻri va toʻliq toʻldiring.');
+      }
+    });
 
     form.addEventListener('input', function (e) {
       var target = e.target;
@@ -388,18 +500,65 @@
       }
 
       var formData = new FormData(form);
-      var payload = {
-        sourcePage: form.classList.contains('inputs-main') ? 'contact' : 'home',
-        fullName: String(formData.get('fullname') || formData.get('name') || '').trim(),
-        phone: String(formData.get('phone') || '').trim(),
-        email: String(formData.get('email') || '').trim(),
-        destination: String(formData.get('destination') || '').trim(),
-        departureDate: String(formData.get('dates') || formData.get('date') || '').trim(),
-        travelersCount: String(formData.get('travelers') || '').trim(),
-        budgetTier: String(formData.get('budget') || '').trim(),
-        notes: String(formData.get('preferences') || formData.get('comment') || '').trim(),
-        preferredLanguage: currentLang()
-      };
+      var selectedTourEl = form.querySelector('#selected-tour');
+      var selectedTourSlug = String(formData.get('selected_tour') || '').trim().toLowerCase();
+      var selectedTourName =
+        selectedTourEl && selectedTourEl.selectedIndex > 0
+          ? (selectedTourEl.options[selectedTourEl.selectedIndex].text || '').trim()
+          : '';
+
+      var customerName = String(formData.get('fullname') || formData.get('name') || '').trim();
+      var phone = String(formData.get('phone') || '').trim();
+      var email = String(formData.get('email') || '').trim();
+      var destination = String(formData.get('destination') || '').trim();
+      var travelDate = String(
+        formData.get('departure_date') || formData.get('dates') || formData.get('date') || ''
+      ).trim();
+      var travelersCount = String(
+        formData.get('travellers') || formData.get('travelers') || ''
+      ).trim();
+      var budgetTier = String(formData.get('budget') || '').trim();
+      var message = String(
+        formData.get('details') || formData.get('preferences') || formData.get('comment') || ''
+      ).trim();
+
+      var isBooking = Boolean(selectedTourSlug);
+      var endpoint = isBooking ? '/api/bookings' : '/api/inquiries';
+      var payload = isBooking
+        ? {
+            customerName: customerName,
+            phone: phone,
+            email: email,
+            selectedTourSlug: selectedTourSlug,
+            selectedTourName: selectedTourName,
+            travelersCount: travelersCount || '2',
+            travelDate: travelDate,
+            additionalMessage: message,
+            preferredLanguage: currentLang()
+          }
+        : {
+            sourcePage: form.classList.contains('inputs-main') ? 'contact' : 'home',
+            customerName: customerName,
+            phone: phone,
+            email: email,
+            destination: destination,
+            travelDate: travelDate,
+            travelersCount: travelersCount,
+            budgetTier: budgetTier,
+            message: message,
+            preferredLanguage: currentLang()
+          };
+
+      // Client-side duplicate submission guard (60s window)
+      var sig = endpoint + '|' + phone.replace(/\D/g, '') + '|' + (selectedTourSlug || destination) + '|' + travelDate;
+      if (lastSubmission.sig === sig && Date.now() - lastSubmission.ts < 60000) {
+        feedback.className = 'form-feedback form-feedback--error is-visible';
+        feedback.textContent = i18nUI(
+          'formDuplicate',
+          'Ushbu soʻrov yaqinda yuborilgan. Iltimos, biroz kuting yoki @m_rosul010 ga yozing.'
+        );
+        return;
+      }
 
       var lines = [];
       formData.forEach(function (val, key) {
@@ -408,7 +567,7 @@
       });
       var mailtoHref =
         'mailto:rosulbekcode2010@gmail.com?subject=' +
-        encodeURIComponent('SAFAR — Sayohat boʻyicha soʻrov') +
+        encodeURIComponent(isBooking ? 'SAFAR — Tur buyurtmasi' : 'SAFAR — Sayohat boʻyicha soʻrov') +
         '&body=' +
         encodeURIComponent(lines.join('\n'));
 
@@ -429,26 +588,31 @@
         return;
       }
 
-      var origBtnHtml = submitBtn ? submitBtn.innerHTML : '';
+      var origLabelText = submitLabelNode ? submitLabelNode.nodeValue : '';
       if (submitBtn) {
         submitBtn.disabled = true;
         submitBtn.setAttribute('aria-busy', 'true');
-        submitBtn.textContent = i18nUI('formSending', 'Yuborilmoqda...');
+        if (submitLabelNode) {
+          submitLabelNode.nodeValue = i18nUI('formSending', 'Yuborilmoqda...');
+        }
       }
 
       window
-        .fetch('/api/inquiries', {
+        .fetch(endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
         })
         .then(function (res) {
-          return res.json().then(function (data) {
-            return { ok: res.ok, status: res.status, data: data };
-          });
+          return res.json()
+            .catch(function () { return {}; })
+            .then(function (data) {
+              return { ok: res.ok, status: res.status, data: data };
+            });
         })
         .then(function (result) {
           if (result.ok && result.data && result.data.ok) {
+            lastSubmission = { sig: sig, ts: Date.now() };
             var ref = result.data.reference || 'SAF';
             var savedTpl = i18nUI(
               'formSaved',
@@ -457,6 +621,12 @@
             feedback.className = 'form-feedback form-feedback--success is-visible';
             feedback.innerHTML = savedTpl.replace('{REF}', ref);
             form.reset();
+          } else if (result.status === 409) {
+            feedback.className = 'form-feedback form-feedback--error is-visible';
+            feedback.textContent = i18nUI(
+              'formDuplicate',
+              'Ushbu soʻrov yaqinda yuborilgan. Iltimos, biroz kuting yoki @m_rosul010 ga yozing.'
+            );
           } else if (result.status === 400) {
             feedback.className = 'form-feedback form-feedback--error is-visible';
             feedback.textContent = i18nUI('formError', 'Iltimos, maydonlarni tekshiring.');
@@ -471,13 +641,15 @@
           if (submitBtn) {
             submitBtn.disabled = false;
             submitBtn.removeAttribute('aria-busy');
-            submitBtn.innerHTML = origBtnHtml;
+            if (submitLabelNode) {
+              submitLabelNode.nodeValue = origLabelText;
+            }
           }
         });
     });
   });
 
-  /* 8. Graceful fallback for any image that fails to load */
+  /* 9. Graceful fallback for any image that fails to load */
   document.addEventListener(
     'error',
     function (e) {

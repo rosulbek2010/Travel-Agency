@@ -358,6 +358,7 @@
 }
 
 .inputs-name,
+.inputs-email,
 .inputs-destination,
 .inputs-budget {
   display: grid;
@@ -917,6 +918,7 @@
   }
 
   .inputs-name,
+  .inputs-email,
   .inputs-destination,
   .inputs-budget {
     grid-template-columns: 1fr;
